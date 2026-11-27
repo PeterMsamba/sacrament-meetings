@@ -2,7 +2,8 @@ export type MeetingType =
   | 'testimony'
   | 'regular'
   | 'stake'
-  | 'general';
+  | 'general'
+  | 'special';
 
 export interface Hymn {
   number: number;
@@ -34,4 +35,11 @@ export interface SacramentMeeting {
   speakers: SpeakerItem[];
   closingHymn: Hymn;
   closingPrayer: string;
+}
+
+export interface PaginatedMeetingsResult {
+  meetings: SacramentMeeting[];
+  totalCount: number;
+  totalPages: number;
+  currentPage: number;
 }

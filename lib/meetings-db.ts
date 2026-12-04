@@ -8,6 +8,9 @@ import type {
   WardBusinessItem,
 } from './types';
 
+export type NewMeetingInput = Omit<SacramentMeeting, 'id'>;
+export type UpdateMeetingInput = Partial<Omit<SacramentMeeting, 'id'>>;
+
 interface MeetingRow {
   id: number;
   date: string | Date;
@@ -26,7 +29,7 @@ interface MeetingRow {
 }
 
 function getSql() {
-  const databaseUrl = process.env.DATABASE_URL;
+  const databaseUrl = process.env.DATABASE_URL ?? process.env.POSTGRES_URL;
   if (!databaseUrl) {
     throw new Error('DATABASE_URL environment variable is not set');
   }
@@ -204,24 +207,105 @@ export async function getMeetingById(
   return mapRowToMeeting(rows[0]);
 }
 
-// Week 04 database mutation stubs
 export async function addMeeting(
-  meeting: Omit<SacramentMeeting, 'id'>
+  meeting: NewMeetingInput
 ): Promise<SacramentMeeting> {
-  void meeting;
-  throw new Error('addMeeting is not implemented yet (Week 04)');
+  const sql = getSql();
+  const rows = (await sql`
+    INSERT INTO meetings (
+      date,
+      meeting_type,
+      presiding,
+      conducting,
+      announcements,
+      opening_hymn,
+      opening_prayer,
+      ward_business,
+      stake_business,
+      sacrament_hymn,
+      speakers,
+      closing_hymn,
+      closing_prayer
+    )
+    VALUES (
+      ${meeting.date},
+      ${meeting.meetingType},
+      ${meeting.presiding},
+      ${meeting.conducting},
+      ${meeting.announcements ?? []},
+      ${JSON.stringify(meeting.openingHymn)}::jsonb,
+      ${meeting.openingPrayer},
+      ${JSON.stringify(meeting.wardBusiness)}::jsonb,
+      ${meeting.stakeBusiness},
+      ${JSON.stringify(meeting.sacramentHymn)}::jsonb,
+      ${JSON.stringify(meeting.speakers)}::jsonb,
+      ${JSON.stringify(meeting.closingHymn)}::jsonb,
+      ${meeting.closingPrayer}
+    )
+    RETURNING *
+  `) as MeetingRow[];
+
+  return mapRowToMeeting(rows[0]);
 }
 
 export async function updateMeeting(
   id: number,
-  meeting: Partial<Omit<SacramentMeeting, 'id'>>
+  meeting: UpdateMeetingInput
 ): Promise<SacramentMeeting | null> {
-  void id;
-  void meeting;
-  throw new Error('updateMeeting is not implemented yet (Week 04)');
+  const existing = await getMeetingById(id);
+  if (!existing) {
+    return null;
+  }
+
+  const nextDate = meeting.date ?? existing.date;
+  const nextMeetingType = meeting.meetingType ?? existing.meetingType;
+  const nextPresiding = meeting.presiding ?? existing.presiding;
+  const nextConducting = meeting.conducting ?? existing.conducting;
+  const nextAnnouncements = meeting.announcements ?? existing.announcements ?? [];
+  const nextOpeningHymn = meeting.openingHymn ?? existing.openingHymn;
+  const nextOpeningPrayer = meeting.openingPrayer ?? existing.openingPrayer;
+  const nextWardBusiness = meeting.wardBusiness ?? existing.wardBusiness;
+  const nextStakeBusiness = meeting.stakeBusiness ?? existing.stakeBusiness;
+  const nextSacramentHymn = meeting.sacramentHymn ?? existing.sacramentHymn;
+  const nextSpeakers = meeting.speakers ?? existing.speakers;
+  const nextClosingHymn = meeting.closingHymn ?? existing.closingHymn;
+  const nextClosingPrayer = meeting.closingPrayer ?? existing.closingPrayer;
+
+  const sql = getSql();
+  const rows = (await sql`
+    UPDATE meetings
+    SET
+      date = ${nextDate},
+      meeting_type = ${nextMeetingType},
+      presiding = ${nextPresiding},
+      conducting = ${nextConducting},
+      announcements = ${nextAnnouncements},
+      opening_hymn = ${JSON.stringify(nextOpeningHymn)}::jsonb,
+      opening_prayer = ${nextOpeningPrayer},
+      ward_business = ${JSON.stringify(nextWardBusiness)}::jsonb,
+      stake_business = ${nextStakeBusiness},
+      sacrament_hymn = ${JSON.stringify(nextSacramentHymn)}::jsonb,
+      speakers = ${JSON.stringify(nextSpeakers)}::jsonb,
+      closing_hymn = ${JSON.stringify(nextClosingHymn)}::jsonb,
+      closing_prayer = ${nextClosingPrayer}
+    WHERE id = ${id}
+    RETURNING *
+  `) as MeetingRow[];
+
+  if (rows.length === 0) {
+    return null;
+  }
+
+  return mapRowToMeeting(rows[0]);
 }
 
 export async function deleteMeeting(id: number): Promise<boolean> {
-  void id;
-  throw new Error('deleteMeeting is not implemented yet (Week 04)');
+  const sql = getSql();
+  const rows = (await sql`
+    DELETE FROM meetings
+    WHERE id = ${id}
+    RETURNING id
+  `) as { id: number }[];
+
+  return rows.length > 0;
 }

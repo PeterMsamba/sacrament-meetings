@@ -1,6 +1,13 @@
+import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { connection } from 'next/server';
 import { getMeetings } from '@/lib/meetings-db';
+
+export const metadata: Metadata = {
+  title: 'Current Sunday Program',
+  description:
+    'View the sacrament meeting program and agenda for the current Sunday.',
+};
 
 export default async function CurrentMeetingPage() {
   await connection();

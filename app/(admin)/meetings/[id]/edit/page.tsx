@@ -1,8 +1,30 @@
+import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
 import { updateMeeting } from '@/lib/actions';
 import { getMeetingById } from '@/lib/meetings-db';
 import MeetingForm from '@/components/MeetingForm';
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}): Promise<Metadata> {
+  const { id } = await params;
+  const numericId = Number(id);
+
+  if (!Number.isInteger(numericId) || numericId <= 0) {
+    return {
+      title: 'Meeting Not Found',
+      description: 'The requested sacrament meeting record could not be found.',
+    };
+  }
+
+  return {
+    title: `Edit Meeting #${numericId}`,
+    description: `Update speakers, hymns, prayers, and ward business for sacrament meeting #${numericId}.`,
+  };
+}
 
 async function EditMeetingContent({
   params,

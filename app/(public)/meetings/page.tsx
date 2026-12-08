@@ -1,8 +1,15 @@
+import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import MeetingCard from '@/components/MeetingCard';
 import MeetingSearch from '@/components/MeetingSearch';
 import Pagination from '@/components/Pagination';
 import { getPaginatedMeetings } from '@/lib/meetings-db';
+
+export const metadata: Metadata = {
+  title: 'Meeting Schedule',
+  description:
+    'Browse, search, and review upcoming and past ward sacrament meeting schedules and programs.',
+};
 
 interface MeetingsPageProps {
   searchParams: Promise<{

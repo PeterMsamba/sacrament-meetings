@@ -1,9 +1,31 @@
+import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getMeetingById } from '@/lib/meetings-db';
 import MeetingDetail from '@/components/MeetingDetail';
 import DeleteMeetingButton from '@/components/DeleteMeetingButton';
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}): Promise<Metadata> {
+  const { id } = await params;
+  const numericId = Number(id);
+
+  if (!Number.isInteger(numericId) || numericId <= 0) {
+    return {
+      title: 'Meeting Not Found',
+      description: 'The requested sacrament meeting program could not be found.',
+    };
+  }
+
+  return {
+    title: `Sacrament Meeting #${numericId}`,
+    description: `View the full sacrament meeting agenda, speakers, hymns, and ward business for meeting #${numericId}.`,
+  };
+}
 
 async function MeetingDetailContent({
   params,

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import LoginForm from "@/components/LoginForm";
 import { getBishopricSession } from "@/lib/auth";
@@ -9,15 +10,21 @@ export const metadata: Metadata = {
     "Sign in to access bishopric tools and manage sacrament meeting schedules.",
 };
 
-export default async function LoginPage() {
+async function LoginContent() {
   const session = await getBishopricSession();
   if (session) {
-    redirect("meetings");
+    redirect("/meetings");
   }
 
+  return <LoginForm />;
+}
+
+export default function LoginPage() {
   return (
     <main className="px-4 py-12">
-      <LoginForm />
+      <Suspense fallback={<div className="text-center text-sm">Loading...</div>}>
+        <LoginContent />
+      </Suspense>
     </main>
   );
 }
